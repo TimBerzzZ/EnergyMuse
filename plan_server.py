@@ -16,7 +16,11 @@ import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 SITE = Path(__file__).resolve().parent
-CUBICASA_DIR = Path(os.environ.get("CUBICASA_DIR", SITE.parent / "referCode" / "CubiCasa5k"))
+BUNDLED_CUBICASA = SITE / "vendor" / "CubiCasa5k"
+LEGACY_CUBICASA = SITE.parent / "referCode" / "CubiCasa5k"
+CUBICASA_DIR = Path(os.environ.get(
+    "CUBICASA_DIR", BUNDLED_CUBICASA if BUNDLED_CUBICASA.is_dir() else LEGACY_CUBICASA
+))
 CUBICASA_WEIGHTS = Path(os.environ.get("CUBICASA_WEIGHTS", CUBICASA_DIR / "model_best_val_loss_var.pkl"))
 CUBICASA_SIZE = 512
 model = None
@@ -122,6 +126,19 @@ def analyze(raw):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        # The model and Git metadata are server-side files, outside the assets exposed by HTTP.
+        path = Path(self.translate_path(self.path))
+        resolved = path.resolve()
+        if not resolved.is_relative_to(SITE):
+            self.send_error(404)
+            return None
+        relative = resolved.relative_to(SITE)
+        if relative.parts and relative.parts[0].lower() in {"vendor", ".git"}:
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def do_POST(self):
         if self.path != "/api/taiji":
             self.send_error(404)
