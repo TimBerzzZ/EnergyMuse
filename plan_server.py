@@ -134,7 +134,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         relative = resolved.relative_to(SITE)
-        if relative.parts and relative.parts[0].lower() in {"vendor", ".git"}:
+        if (
+            (relative.parts and relative.parts[0].lower() in {"vendor", ".git"})
+            or resolved.is_relative_to(CUBICASA_DIR.resolve())
+            or resolved == CUBICASA_WEIGHTS.resolve()
+        ):
             self.send_error(404)
             return None
         return super().send_head()
@@ -169,7 +173,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8001)
+    parser.add_argument("--cubicasa-dir", type=Path, default=CUBICASA_DIR, help="CubiCasa5k source directory")
+    parser.add_argument(
+        "--cubicasa-weights", type=Path, default=os.environ.get("CUBICASA_WEIGHTS"),
+        help="Checkpoint file; defaults to model_best_val_loss_var.pkl in the source directory",
+    )
     args = parser.parse_args()
+    # A CLI override of the source directory also changes the default checkpoint location.
+    CUBICASA_DIR = args.cubicasa_dir.expanduser().resolve()
+    CUBICASA_WEIGHTS = (args.cubicasa_weights or CUBICASA_DIR / "model_best_val_loss_var.pkl").expanduser().resolve()
     with ThreadingHTTPServer((args.host, args.port), partial(Handler, directory=SITE)) as server:
         print(f"Serving on {args.host}:{args.port}", flush=True)
         server.serve_forever()
