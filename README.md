@@ -59,6 +59,8 @@ NEXT_PUBLIC_BASE_PATH=/EnergyMuse NEXT_PUBLIC_RECOGNITION_API_URL=https://YOUR-S
 
 识别服务部署到 GCP `armazi-apps-hq` 的东京区，使用按请求运行的 CPU 实例，最低0、最高1。模型权重由构建上下文提供，使用 SHA256 校验；权重不提交到 Git。
 
+已上线的识别服务及当前前端发布进度见 [部署记录](docs/deployment.md)。
+
 ## 来源
 
 前端从现有参考工程迁移，并依据[旧版已发布源码](https://r2m5wmizsen52.ok.kimi.link/)恢复修方。公开源信息与字体核对见 [docs/legacy-source-audit.md](docs/legacy-source-audit.md)。CubiCasa5k 的上游归属与许可完整保留在 [识别服务 vendor 目录](services/recognition/vendor/CubiCasa5k/LICENSE)。

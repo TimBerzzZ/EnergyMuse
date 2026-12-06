@@ -1,0 +1,42 @@
+{
+  "verified_date": "2026-12-07",
+  "timezone": "Asia/Tokyo",
+  "source_commit": "54d4037",
+  "project": "armazi-apps-hq",
+  "region": "asia-northeast1",
+  "service": "energymuse-recognition",
+  "url": "https://energymuse-recognition-kn7oqlibpq-an.a.run.app",
+  "revision": "energymuse-recognition-00002-ffg",
+  "image_digest": "sha256:7206f530f48183ca70a1ae73bae123cf5b4e0cc48f44499d9a17efe43339310a",
+  "configuration": {
+    "ready": true,
+    "traffic_percent": 100,
+    "cpu": "2",
+    "memory": "4Gi",
+    "concurrency": 1,
+    "timeout_seconds": 120,
+    "max_instances": 1,
+    "min_instances_field_present": false,
+    "effective_min_instances": 0,
+    "invoker_iam_disabled": true,
+    "ingress": "INGRESS_TRAFFIC_ALL",
+    "default_uri_disabled": false,
+    "generation": 2,
+    "observed_generation": 2,
+    "reconciling": false
+  },
+  "checks": {
+    "health_status": 200,
+    "preflight_status": 204,
+    "allowed_origin": "https://timberzzz.github.io",
+    "recognition_status": 200,
+    "recognition_seconds": 9.825,
+    "cloud_response_equals_local_baseline": true
+  },
+  "fixture": {
+    "sha256": "048dd12f39add0b0989b36eb4ad9893ff995d8a06bbbb87dfa9a6d82124ab4a5",
+    "point": { "x": 0.4453125, "y": 0.4904109589041096 },
+    "outline_points": 21
+  },
+  "pages_browser_integration_verified": false
+}
