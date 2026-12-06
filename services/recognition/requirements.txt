@@ -1,0 +1,9 @@
+# Python 3.12. Versions match the validated local recognition environment.
+# Docker preinstalls the same torch release's CPU wheel (2.15.0+cpu).
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+Pillow==12.3.0
+scipy==1.18.1
+scikit-image==0.26.0
+shapely==2.2.0
+torch==2.15.0

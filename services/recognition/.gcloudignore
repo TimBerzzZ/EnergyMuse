@@ -1,0 +1,10 @@
+.gcloudignore
+.git
+.venv
+**/__pycache__
+**/*.py[cod]
+.env
+**/*.log
+tests
+test-artifacts
+# Intentionally do not include .gitignore: the ignored model is required to build.

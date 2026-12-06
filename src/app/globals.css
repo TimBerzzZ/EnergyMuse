@@ -73,7 +73,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .site-sky::before {
   content: "";
   z-index: -2;
-  background: url("gens/sky-mural.jpg") center / cover no-repeat;
+  background: var(--sky-mural) center / cover no-repeat;
   opacity: .55;
   mix-blend-mode: screen;
 }

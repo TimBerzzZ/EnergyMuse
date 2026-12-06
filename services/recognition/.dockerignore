@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/*.py[cod]
+.env
+**/*.log
+tests
+test-artifacts
+# Keep models/model_best_val_loss_var.pkl in the build context.

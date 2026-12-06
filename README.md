@@ -1,31 +1,64 @@
-# 星宿与居所
+# EnergyMuse · 养元小筑
 
-手机端 H5 提供值日星宿测算、守护方位、居所罗盘、修方建议和养元画笺导出。上传户型图后，后端调用 CubiCasa5k 识别二维轮廓，居所罗盘以识别的太极点为中心叠加房屋原图、八方和二十四山。
+面向演示的传统文化与居住空间体验。前端使用 Next.js App Router / React，静态导出到 GitHub Pages；户型识别由独立 Python / CubiCasa5k API 提供。
 
-## 启动
+## 本地开发
 
-前端使用 JavaScript 模块。只体验页面时，可在本目录运行 `python -m http.server 18081 --bind 127.0.0.1`，再用浏览器访问 `http://127.0.0.1:18081/`。户型识别需要运行下方的 Python 服务。
-
-1. 建议使用 Python 3.12 创建虚拟环境，并执行 `python -m pip install -r requirements.txt`。
-2. 使用随仓库提供的模型时，安装 Git LFS 后运行 `git lfs pull`，下载 `vendor/CubiCasa5k/model_best_val_loss_var.pkl`。
-3. 运行 `python plan_server.py`，浏览器访问 `http://127.0.0.1:8001/`。手机测试时可以用 ADB 转发 `adb reverse tcp:8001 tcp:8001`；也可以用 `--host` 指定电脑的 Wi-Fi IPv4 地址，再从同一局域网访问对应地址。
-
-## 外置 CubiCasa5k
-
-源码目录须包含 `floortrans/`，权重须是与源码兼容的 CubiCasa5k 推理检查点。可将源码和权重放在仓库之外，使用命令行参数指定：
-
-```powershell
-python plan_server.py --cubicasa-dir "D:\Models\CubiCasa5k" --cubicasa-weights "D:\ModelWeights\model_best_val_loss_var.pkl"
+```sh
+npm ci
+npm run dev
 ```
 
-也支持通过环境变量配置：
+打开 http://127.0.0.1:3000/ 。生日、星宿、罗盘示例、修方与画笺都由前端运行。上传户型需要另开识别服务：
 
-```powershell
-$env:CUBICASA_DIR = "D:\Models\CubiCasa5k"
-$env:CUBICASA_WEIGHTS = "D:\ModelWeights\model_best_val_loss_var.pkl"
-python plan_server.py
+```sh
+python3 -m venv services/recognition/.venv
+services/recognition/.venv/bin/python -m pip install -r services/recognition/requirements.txt
+services/recognition/.venv/bin/python services/recognition/plan_server.py --host 127.0.0.1 --port 8002
 ```
 
-命令行参数覆盖对应环境变量。省略权重配置时，服务在选定的源码目录内查找 `model_best_val_loss_var.pkl`。省略源码配置时，服务默认使用 `vendor/CubiCasa5k`。已有外置权重时，可以不用下载仓库里的 LFS 权重。
+先按[识别服务说明](services/recognition/README.md)准备固定版本模型。复制 `.env.example` 为 `.env.local` 可指定识别 API。前端默认连接 http://127.0.0.1:8002/api/taiji 。
 
-随附源码来自 CubiCasa5k 提交 `c34440266665a11f4484eb06cd2e4b7d72ad76c1`。本地后处理补丁为墙体阈值增加可选参数，并适配 SciPy 的众数返回值。源码保留上游归属及非商业许可。权重来源见 [上游下载说明](https://github.com/CubiCasa/CubiCasa5k#evaluation)。使用前请查阅 [CubiCasa5k 许可](https://github.com/CubiCasa/CubiCasa5k/blob/c34440266665a11f4484eb06cd2e4b7d72ad76c1/LICENSE)。本仓库中的太极点取识别外围内、沿图纸横竖轴的最大内接矩形中心，图纸上方默认为北。
+## 工程布局
+
+```text
+src/app/                 页面入口、元数据、全局与修方样式
+src/components/          导航与业务视图、独立的罗盘和画笺
+src/components/canvas/   天幕、罗盘、画笺的绘制函数
+src/lib/                 业务数据、测算规则、资源路径与字体字符集
+public/assets/           原项目插画
+services/recognition/    独立识别 API、模型源码与容器定义
+tests/                  测算与迁移回归用例
+docs/                   来源核对与验收说明
+.github/workflows/       测试、静态构建与 Pages 发布
+```
+
+## 本次迁移口径
+
+- 首页、星宿、居所及画笺沿用参考工程的视觉、交互和计算结果。
+- 修方保留三个子 Tab；四种心愿、入户吉日、能量摆件恢复旧站的完整视觉与内容。
+- 修方采用旧 `luckyDays` 规则；2026年12月无生辰时为14个吉日，其中上吉5天。
+- 仍使用2026流年，画笺保留原02-04换年口径。已有规则差异记录于[来源说明](docs/legacy-source-audit.md)，本次不额外改动。
+- 无账号、交易或历史记录。生日仅前端计算；上传图发送到识别服务，在内存中处理。
+
+## 验证与发布
+
+```sh
+npm test
+npm run fonts
+npm run build
+```
+
+`out/` 是静态产物。GitHub Actions 在 `lyz_dev` 更新时发布到 https://timberzzz.github.io/EnergyMuse/ 。仓库变量 `RECOGNITION_API_URL` 指定云端 `/api/taiji` 地址；工作流负责设置 `/EnergyMuse` 子路径。
+
+手动构建 Pages 路径：
+
+```sh
+NEXT_PUBLIC_BASE_PATH=/EnergyMuse NEXT_PUBLIC_RECOGNITION_API_URL=https://YOUR-SERVICE.run.app/api/taiji npm run build
+```
+
+识别服务部署到 GCP `armazi-apps-hq` 的东京区，使用按请求运行的 CPU 实例，最低0、最高1。模型权重由构建上下文提供，使用 SHA256 校验；权重不提交到 Git。
+
+## 来源
+
+前端从现有参考工程迁移，并依据[旧版已发布源码](https://r2m5wmizsen52.ok.kimi.link/)恢复修方。公开源信息与字体核对见 [docs/legacy-source-audit.md](docs/legacy-source-audit.md)。CubiCasa5k 的上游归属与许可完整保留在 [识别服务 vendor 目录](services/recognition/vendor/CubiCasa5k/LICENSE)。
