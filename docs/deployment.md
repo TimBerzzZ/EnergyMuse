@@ -36,8 +36,11 @@
 - 太极点为 `x=0.4453125, y=0.4904109589041096`；全部21个轮廓点与本地基准逐项一致。
 - 结构化核对记录：[cloud-verification.json](cloud-verification.json)。
 
-## 待完成的前端发布
+## 已发布的前端
 
-目标预览地址：https://timberzzz.github.io/EnergyMuse/ 。Pages 已配置为 workflow 发布，仓库变量 `RECOGNITION_API_URL` 已设置并读回验证。
-
-源码推送目前被 CLI 凭据缺少 `workflow` scope 阻止；连接器也没有新仓库工作流写权限。需完成 TimBerzzZ 网页登录，初始化已核对的工作流后再推送 `lyz_dev`。当前未将 GitHub Pages 或网页到 GCP 的联调记为通过。
+- 公网预览：<https://timberzzz.github.io/EnergyMuse/>。
+- 公有仓库：<https://github.com/TimBerzzZ/EnergyMuse>，默认分支与发布分支均为 `lyz_dev`。
+- 原仓库历史已推送至 `energymuse` 远程；旧远程未推送。
+- Pages 采用 workflow 发布；仓库变量 `RECOGNITION_API_URL` 已设置并读回验证，值为上述 Cloud Run `/api/taiji`。
+- 发布提交 `907a6cc` 的 [工作流](https://github.com/TimBerzzZ/EnergyMuse/actions/runs/47699302259) 第二次 attempt 成功。Pages 环境已允许 lyz_dev 部署，原环境保护仍保留。
+- 已从该公网页面实际上传真实户型：预检204、识别POST 200，页面显示户型轮廓和太极点；桌面与模拟手机修方、星宿结果和PNG实际下载均通过。具体记录见 [verification.md](verification.md)。

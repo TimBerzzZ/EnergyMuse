@@ -35,8 +35,38 @@
   },
   "fixture": {
     "sha256": "048dd12f39add0b0989b36eb4ad9893ff995d8a06bbbb87dfa9a6d82124ab4a5",
-    "point": { "x": 0.4453125, "y": 0.4904109589041096 },
+    "point": {
+      "x": 0.4453125,
+      "y": 0.4904109589041096
+    },
     "outline_points": 21
   },
-  "pages_browser_integration_verified": false
+  "pages_browser_integration_verified": true,
+  "pages_browser": {
+    "url": "https://timberzzz.github.io/EnergyMuse/",
+    "frontend_source_commit": "907a6cc19b28dba21c4777b6ae1d7addc07595f8",
+    "workflow_run": 47699302259,
+    "workflow_attempt": 2,
+    "workflow_conclusion": "success",
+    "browser": "Chrome",
+    "origin": "https://timberzzz.github.io",
+    "fixture_sha256": "048dd12f39add0b0989b36eb4ad9893ff995d8a06bbbb87dfa9a6d82124ab4a5",
+    "preflight_status": 204,
+    "recognition_status": 200,
+    "recognition_endpoint": "https://energymuse-recognition-kn7oqlibpq-an.a.run.app/api/taiji",
+    "success_text": "已在罗盘中标出户型和太极点。",
+    "canvas_overlay_visually_verified": true,
+    "desktop_width": 1511,
+    "emulated_mobile_viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "practice_subtabs_without_horizontal_page_overflow": 3,
+    "png_file_decoded": true,
+    "png_size": [
+      900,
+      1200
+    ],
+    "console_error_warn_messages_after_ui_checks": 0
+  }
 }

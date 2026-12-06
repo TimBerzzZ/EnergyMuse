@@ -35,12 +35,23 @@
 ## 后端与轮廓兼容
 
 - 后端 11 项测试通过，包含健康地址及兼容别名、预检、上传契约与错误分支。
-- 主代理回传：新旧实现的 21 组 outline 结果完全一致。
+- 主代理回传：同一张真实户型 fixture 在新旧实现下的 21 个 outline 点结果完全一致。
 - Cloud Run v2 已通过公网 `/health`、生产 Origin 预检及真实户型 POST；太极点和全部21个轮廓点逐项等于本地基准。详见 [deployment.md](deployment.md)。
-- GitHub Pages 网页到 GCP 的实际浏览器联调尚未完成，未将独立 API 验收等同于网页联调。
+- GitHub Pages 线上页面已通过真实浏览器上传同一张户型 fixture：生产 Origin 预检为 204，实际 POST 为 200，界面显示成功状态、文件名、户型轮廓及太极点。
 
 ## 画笺导出
 
 - PNG 编码成功，图像尺寸为 900 × 1200。
 - 主代理在 `toBlob` 修复后通过 `waitForEvent("download")` 收到浏览器下载事件，实际下载文件为 `养元画笺-翼火蛇.png`。
 - 主代理通过浏览器 CDP 确认图像为 900 × 1200，并已用 Pillow 实际解码下载文件，确认格式为 PNG、尺寸为 `(900, 1200)`，检查通过。
+
+## GitHub Pages 线上验收
+
+- 预览地址：<https://timberzzz.github.io/EnergyMuse/>；发布分支为 `lyz_dev`，保留原仓库历史。
+- 首次发布提交 `907a6cc` 的 [Actions 工作流](https://github.com/TimBerzzZ/EnergyMuse/actions/runs/47699302259) 在第二次 attempt 中 build、deploy 均成功。第一次因 Pages 环境只允许 main 而在 runner 启动前失败；加入 lyz_dev 的部署分支名单后通过，未关闭环境保护。
+- 生产 Chrome 页面输入 `2002-09-17`、女性，显示翼火蛇、南方朱雀与原吉方。
+- 从线上页面实际选择并上传 `cubicasa-source.png`，请求目标为 Cloud Run `/api/taiji`，成功状态及罗盘叠加已截图观察。网页请求携带的 Origin 为 `https://timberzzz.github.io`，服务器返回对应允许来源。
+- 线上修方已在桌面 1511px 与模拟手机 390 × 844 视口检查。四种心愿依次切换正常，命卦吉方联动保留；12月显示14个吉日（5个上吉）；摆件四个心愿筛选各显示3件，“全部”显示8件。三个子页均未撑宽390px页面。
+- 实际字体检查使用 Chrome DevTools 的 `CSS.getPlatformFontsForNode`：首页标题、简介、品牌和居所标题、状态文字实际使用网页 STZhongsong；修方器物标题实际使用网页 Noto Serif SC。并非仅依据 computed font-family 推断。
+- 线上点击下载后，Chrome 的下载事件监听未回报事件，但文件实际保存为 `养元画笺-翼火蛇 (1).png`。已用 Pillow 从下载目录解码该新文件，格式 PNG，尺寸900 × 1200，确认实际下载成功。
+- 完成上述操作后读取的 Chrome 页面 error / warn 日志为空。手机验收使用浏览器模拟视口，未声称实体手机验证。
