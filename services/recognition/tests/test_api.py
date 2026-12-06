@@ -37,10 +37,27 @@ class ApiTests(unittest.TestCase):
 
     def test_health_without_model_loading(self):
         with patch.object(plan_server, "load_model", side_effect=AssertionError("health loaded model")):
-            status, headers, raw = self.request("GET", "/healthz")
+            status, headers, raw = self.request("GET", "/health")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(raw), {"status": "ok"})
         self.assertNotIn("Access-Control-Allow-Origin", headers)
+
+    def test_legacy_health_alias(self):
+        with patch.object(plan_server, "load_model", side_effect=AssertionError("health loaded model")):
+            status, _, raw = self.request("GET", "/healthz")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(raw), {"status": "ok"})
+
+    def test_health_preflight(self):
+        for path in ["/health", "/healthz"]:
+            with self.subTest(path=path):
+                status, headers, raw = self.request("OPTIONS", path, headers={
+                    "Origin": "https://timberzzz.github.io", "Access-Control-Request-Method": "GET",
+                })
+                self.assertEqual(status, 204)
+                self.assertEqual(raw, b"")
+                self.assertEqual(headers["Access-Control-Allow-Methods"], "GET, OPTIONS")
+                self.assertEqual(headers["Access-Control-Allow-Origin"], "https://timberzzz.github.io")
 
     def test_raw_bytes_contract_and_cors(self):
         result = {"point": {"x": 0.4, "y": 0.6}, "outline": [[0.1, 0.2], [0.7, 0.8]]}

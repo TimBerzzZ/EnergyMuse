@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.check_origin():
             return
-        if self.path == "/healthz":
+        if self.path in {"/health", "/healthz"}:
             # Liveness only; do not load a large model on a health probe.
             self.send_json(200, {"status": "ok"})
         else:
@@ -179,7 +179,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         if not self.check_origin():
             return
-        methods = {"/api/taiji": "POST", "/healthz": "GET"}
+        methods = {"/api/taiji": "POST", "/health": "GET", "/healthz": "GET"}
         if self.path not in methods:
             self.send_json(404, {"error": "接口不存在。"})
             return
