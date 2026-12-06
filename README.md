@@ -4,7 +4,7 @@
 
 ## 启动
 
-只体验星宿与方位建议时，可直接用浏览器打开 index.html。户型识别需要运行 Python 服务。
+前端使用 JavaScript 模块。只体验页面时，可在本目录运行 `python -m http.server 18081 --bind 127.0.0.1`，再用浏览器访问 `http://127.0.0.1:18081/`。户型识别需要运行下方的 Python 服务。
 
 1. 建议使用 Python 3.12 创建虚拟环境，并执行 `python -m pip install -r requirements.txt`。
 2. 使用随仓库提供的模型时，安装 Git LFS 后运行 `git lfs pull`，下载 `vendor/CubiCasa5k/model_best_val_loss_var.pkl`。
