@@ -1,4 +1,4 @@
-import { PALACE_DIR, STAR_LABEL, YEAR, flyingStars, yearAvoids } from "../../lib/data";
+import { PALACE_DIR, STAR_LABEL, YEAR, flyingStars, qiOf, yearAvoids } from "../../lib/data";
 
 export const compassNames = "北 东北 东 东南 南 西南 西 西北".split(" ");
 const mountainNames = [..."子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬"];
@@ -6,7 +6,16 @@ export const compassPalaces = Object.keys(PALACE_DIR).sort((a, b) => PALACE_DIR[
 export const yearStars = flyingStars(YEAR);
 export const yearAvoidance = yearAvoids(YEAR);
 export const roomZoneColors = { high: "#35433F", low: "#253741" };
-const highEnergyStars = new Set([1, 6, 8, 9]);
+const starThemes = {
+  1: "生机", 2: "干爽", 3: "收纳", 4: "静置", 5: "安稳",
+  6: "活力", 7: "行动", 8: "生财", 9: "偏财",
+};
+// Each star has an editorial theme. Only the computed Qi determines the energy zone.
+export const compassSectors = compassPalaces.map(palace => {
+  const star = yearStars[palace];
+  const qi = qiOf(star, yearStars.中);
+  return { palace, star, qi, zone: qi.good ? "high" : "low", theme: starThemes[star] };
+});
 
 export function sectorIndex(bearing, count) {
   return Math.floor((bearing + 180 / count) / (360 / count)) % count;
@@ -28,19 +37,21 @@ const oneBedroomBlueprint = {
     [364, 396, "客厅"], [287, 433, "厨房"]],
 };
 
-// Align the model's normalized point with the compass origin and preserve the image aspect ratio.
-function drawUploadedRoom(ctx, uploadedRoom) {
-  const { image, point, outline } = uploadedRoom;
+// Hit testing and rendering use the same centered image rectangle.
+export function uploadedRoomBounds({ image, point }) {
   const farthestX = image.width * Math.max(point.x, 1 - point.x);
   const farthestY = image.height * Math.max(point.y, 1 - point.y);
   const scale = 199 / Math.hypot(farthestX, farthestY);
   const width = image.width * scale;
   const height = image.height * scale;
-  const left = -width * point.x;
-  const top = -height * point.y;
-  ctx.drawImage(image, left, top, width, height);
+  return { left: -width * point.x, top: -height * point.y, width, height };
+}
+
+function drawUploadedRoom(ctx, uploadedRoom) {
+  const { left, top, width, height } = uploadedRoomBounds(uploadedRoom);
+  ctx.drawImage(uploadedRoom.image, left, top, width, height);
   ctx.beginPath();
-  for (const [x, y] of outline) ctx.lineTo(left + x * width, top + y * height);
+  for (const [x, y] of uploadedRoom.outline) ctx.lineTo(left + x * width, top + y * height);
   ctx.closePath();
   ctx.strokeStyle = "#b55336";
   ctx.lineWidth = 2;
@@ -55,7 +66,7 @@ function traceRoomSector(ctx, index, sectorRadius) {
   ctx.closePath();
 }
 
-export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset, uploadedRoom, guardianDirection }) {
+export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset, uploadedRoom, guardianDirection, referencePoints }) {
   const ctx = roomCanvas.getContext("2d");
   if (!ctx) return;
   const compassRadius = roomCanvas.width * .46;
@@ -76,11 +87,11 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset,
   if (uploadedRoom) drawUploadedRoom(ctx, uploadedRoom);
   ctx.rotate(north);
 
-  // Zone colors follow the displayed star groups. Outlines keep both markers independent of the fill.
+  // Outlines keep both markers independent of the energy-zone fill.
   ctx.globalAlpha = uploadedRoom ? .44 : 1;
-  for (const [index, palace] of compassPalaces.entries()) {
+  for (const [index, { zone }] of compassSectors.entries()) {
     traceRoomSector(ctx, index, sectorRadius);
-    ctx.fillStyle = highEnergyStars.has(yearStars[palace]) ? roomZoneColors.high : roomZoneColors.low;
+    ctx.fillStyle = roomZoneColors[zone];
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -131,16 +142,24 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset,
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const labelRadius = compassRadius * .70;
-  for (const [index, palace] of compassPalaces.entries()) {
+  for (const [index, { star, theme }] of compassSectors.entries()) {
     const angle = north + index * Math.PI / 4;
     const x = cx + Math.sin(angle) * labelRadius;
     const y = cy - Math.cos(angle) * labelRadius;
     ctx.font = "600 " + width * .030 + "px " + font;
     ctx.fillStyle = index === selected ? "#c9a45c" : "rgba(236,227,208,0.92)";
     ctx.fillText(compassNames[index], x, y - width * .014);
-    ctx.font = width * .020 + "px " + font;
-    ctx.fillStyle = index === selected ? "rgba(201,164,92,0.85)" : "rgba(236,227,208,0.55)";
-    ctx.fillText(STAR_LABEL[yearStars[palace]], x, y + width * .016);
+    if (index === guardian) {
+      const right = x + ctx.measureText(compassNames[index]).width / 2;
+      ctx.fillStyle = "#e4c28b";
+      ctx.beginPath();
+      ctx.arc(right + width * .01, y - width * .014, width * .0045, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Keep uploaded plans easier to read by dropping the secondary star name.
+    ctx.font = "600 " + width * .025 + "px " + font;
+    ctx.fillStyle = index === selected ? "#efcd91" : "#ece3d0";
+    ctx.fillText(uploadedRoom ? theme : STAR_LABEL[star] + " · " + theme, x, y + width * .018, width * .15);
   }
 
   if (!uploadedRoom) drawRoomPreset(ctx, roomCanvas, roomPreset, compassRadius);
@@ -171,6 +190,34 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset,
   ctx.font = width * .018 + "px " + font;
   ctx.fillStyle = "rgba(236,227,208,0.8)";
   ctx.fillText("立极", cx, cy + 17);
+
+  if (referencePoints?.length) drawReferencePoints(ctx, cx, cy, referencePoints, font);
+}
+
+function drawReferencePoints(ctx, cx, cy, points, font) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const [start, end] = points;
+  if (end) {
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.strokeStyle = "#f8d391";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.font = "700 16px " + font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  points.forEach(({ x, y }, index) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#f8d391";
+    ctx.fill();
+    ctx.fillStyle = "#152a32";
+    ctx.fillText(String(index + 1), x, y);
+  });
+  ctx.restore();
 }
 
 function drawRoomPreset(ctx, roomCanvas, roomPreset, compassRadius) {

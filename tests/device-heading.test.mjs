@@ -22,3 +22,9 @@ test("compensates for landscape and applies signed declination only when supplie
   assert.equal(resolveDeviceHeading(0, 0, "0").corrected, true);
   assert.equal(resolveDeviceHeading(0, 0, "181").corrected, false);
 });
+
+test("uses the selected plan bearing as the reference for north", () => {
+  assert.equal(resolveDeviceHeading(0, 0, "", 90).northOffset, 90);
+  assert.equal(resolveDeviceHeading(90, 0, "", 90).northOffset, 0);
+  assert.equal(resolveDeviceHeading(80, 0, "10", 45).northOffset, -45);
+});

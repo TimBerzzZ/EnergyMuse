@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readAbsoluteHeading, resolveDeviceHeading } from "../lib/device-heading.js";
 
-export default function useDeviceHeading(active, updateRoomNorth) {
+export default function useDeviceHeading(active) {
   const sessionRef = useRef(null);
   const [measuring, setMeasuring] = useState(false);
   const [reading, setReading] = useState(null);
@@ -33,11 +33,8 @@ export default function useDeviceHeading(active, updateRoomNorth) {
     };
   }, [active, stopDeviceHeading]);
 
-  const heading = reading && resolveDeviceHeading(reading.raw, reading.screenAngle, declination);
-  const offset = heading?.northOffset;
-  useEffect(() => {
-    if (active && offset !== undefined && sessionRef.current) updateRoomNorth(offset);
-  }, [active, offset, updateRoomNorth]);
+  const headingForReference = referenceBearing => reading && resolveDeviceHeading(reading.raw, reading.screenAngle, declination, referenceBearing);
+  const heading = headingForReference();
 
   async function toggleMeasurement() {
     if (sessionRef.current) {
@@ -101,5 +98,5 @@ export default function useDeviceHeading(active, updateRoomNorth) {
     }
   }
 
-  return { measuring, heading, declination, setDeclination, message, toggleMeasurement, stopDeviceHeading };
+  return { measuring, heading, headingForReference, declination, setDeclination, message, toggleMeasurement, stopDeviceHeading };
 }

@@ -386,6 +386,8 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 .compass-layout { margin-top: .8rem; }
 .compass-stage { margin: 0; overflow: hidden; background: #111922; border-radius: .7rem; border: 1px solid var(--compass-line); }
 .compass-stage figcaption { padding: .5rem .75rem; border-top: 1px solid var(--compass-line); overflow-wrap: anywhere; font-size: .82rem; }
+.compass-pick-hint { margin: 0; padding: .5rem .75rem; color: var(--compass-gold); font-size: .85rem; }
+#room-compass.compass-picking { cursor: crosshair; }
 #room-compass { cursor: crosshair; touch-action: manipulation; }
 .compass-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; padding-top: .55rem; color: var(--compass-muted); font-size: .8rem; }
 .compass-legend i { display: inline-block; width: .7em; height: .7em; margin-inline-end: .45em; border-radius: 50%; }
@@ -394,6 +396,7 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 #plan .palace-panel { background: var(--compass-paper); padding: .95rem 1rem .85rem; }
 .north-header, .north-control { display: flex; align-items: center; gap: .55rem; }
 .north-header { justify-content: space-between; flex-wrap: wrap; }
+.north-actions { display: flex; gap: .35rem; margin-inline-start: auto; white-space: nowrap; }
 /* Reserve a column for the selector even when the heading needs two lines. */
 .palace-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .55rem; }
 .palace-panel h2 { font-size: 1.4rem; line-height: 1.25; }
@@ -458,13 +461,14 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 #north-value { color: var(--compass-gold); }
 #north-reset { min-height: 2rem; padding: .2rem .5rem; background: transparent; color: var(--compass-gold); border-color: var(--compass-line); font-weight: 400; font-size: .8rem; }
 #north-offset { display: block; width: 100%; height: 1.65rem; margin: .25rem 0; accent-color: #cf6d4d; cursor: pointer; }
-#north-help { color: var(--compass-muted); font-size: .8rem; }
-.device-heading-row { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
+#north-help { margin: .45rem 0 0; color: var(--compass-muted); font-size: .85rem; }
 #measure-heading { flex: none; min-height: 2rem; padding: .2rem .55rem; background: transparent; color: var(--compass-gold); border-color: var(--compass-line); font-size: .8rem; }
-.device-heading-reading { min-width: 0; color: var(--compass-gold); font-size: .8rem; line-height: 1.4; }
+.device-heading-reading { display: block; margin-top: .45rem; color: var(--compass-gold); font-size: .8rem; line-height: 1.4; }
 #device-heading-settings:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-top: .55rem; }
 #device-heading-settings label, #device-heading-status { color: var(--compass-muted); font-size: .8rem; }
 #magnetic-declination { width: 4.5rem; padding: .2rem .35rem; color: var(--compass-gold); background: #10242a; border: 1px solid var(--compass-line); border-radius: .3rem; }
+.device-heading-help { margin: .2rem 0 0; padding-inline-start: 1.4em; color: var(--compass-muted); font-size: .85rem; line-height: 1.55; }
+.device-heading-help li + li { margin-top: .2rem; }
 #device-heading-status:not(:empty) { margin-top: .35rem; }
 #plan .compass-explanation {
   display: grid;
