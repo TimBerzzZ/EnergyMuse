@@ -144,7 +144,7 @@ export default function Experience() {
     <main>
       <CoverSky active={page === "cover"} />
       <header className="cover-brand">
-        <div><p className="cover-brand-name">养元小筑</p><p className="cover-brand-subtitle"><span className="inline-number">URBAN MUSE</span> · 能量空间</p></div>
+        <div><p className="cover-brand-name">养元小筑</p><p className="cover-brand-subtitle"><span className="inline-number">ENERGY MUSE</span> · 能量空间</p></div>
         <button type="button" data-open-page="practice" onClick={() => navigate("practice")}>以器入道</button>
       </header>
       <section id="cover" aria-labelledby="cover-title" hidden={page !== "cover"}>

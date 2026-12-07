@@ -75,34 +75,30 @@ export default function Practice({ active, birthDate = "", goodDirs = [] }) {
   return (
     <section id="practice" className="feature-page experience-page" hidden={!active} aria-labelledby="practice-title">
       <h1 id="practice-title" tabIndex={-1}>修方以应四时</h1>
-      <div className="feature-options" id="practice-options" role="group" aria-label="修方内容">
+      <div className="practice-options" role="group" aria-label="修方内容">
         {practiceTabs.map(item => (
-          <button key={item.id} type="button" data-practice={item.id} aria-controls={item.id}
-            aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>{item.name}</button>
+          <button key={item.id} id={`practice-option-${item.id}`} className="star-primary" type="button" data-practice={item.id} aria-controls={item.id}
+            aria-pressed={tab === item.id} onClick={() => setTab(item.id)}><AlignedText>{item.name}</AlignedText></button>
         ))}
       </div>
 
-      <article id="wishes" className="legacy-practice-block" aria-labelledby="wishes-title" hidden={tab !== "wishes"}>
-        <div className="legacy-act-head">
-          <span className="legacy-act-no">第三幕</span>
-          <h2 className="legacy-act-title" id="wishes-title">四种心愿，各修一方</h2>
-        </div>
+      <article id="wishes" className="legacy-practice-block" aria-labelledby="practice-option-wishes" hidden={tab !== "wishes"}>
         <p className="legacy-act-desc">《阳宅大成》说「吉凶悔吝生乎动」——煞方不犯不生殃，福地不修不召祥。不求大改，只动一处：移一件家具、添一件器物、换一个朝向。</p>
         <div className="legacy-remedy-tabs" role="tablist" aria-label="选择心愿" onKeyDown={moveWishFocus}>
           {REMEDIES.map((item, index) => (
             <button key={item.id} className="legacy-remedy-tab" type="button" role="tab"
               id={`legacy-wish-${item.id}`} aria-controls="legacy-remedy-panel" aria-selected={wishIndex === index}
               tabIndex={wishIndex === index ? 0 : -1} onClick={() => setWishIndex(index)}>
-              {item.name}{" "}<span className="legacy-remedy-sub">{item.sub.split(" ")[0]}</span>
+              <AlignedText>{item.name}</AlignedText>{" "}<span className="legacy-remedy-sub"><AlignedText>{item.sub.split(" ")[0]}</AlignedText></span>
             </button>
           ))}
         </div>
         <div className="legacy-remedy-panel" id="legacy-remedy-panel" role="tabpanel"
           aria-labelledby={`legacy-wish-${remedy.id}`} tabIndex={0}>
           <div className="legacy-remedy-target">
-            <span className="legacy-dir">{remedy.dir}</span>
+            <span className="legacy-dir"><AlignedText>{remedy.dir}</AlignedText></span>
             <span className="legacy-why"><AlignedText>{`${remedy.palaceName}｜${remedy.why}`}</AlignedText><br />
-              <span aria-live="polite" aria-atomic="true">{guaTip}</span>
+              <span aria-live="polite" aria-atomic="true"><AlignedText>{guaTip}</AlignedText></span>
             </span>
           </div>
           <div className="legacy-moves" key={remedy.id}>
@@ -114,17 +110,13 @@ export default function Practice({ active, birthDate = "", goodDirs = [] }) {
             ))}
           </div>
           <div className="legacy-muse-box">
-            <span className="legacy-muse-tag"><AlignedText>URBAN MUSE · 以器入道</AlignedText></span>
+            <span className="legacy-muse-tag"><AlignedText>ENERGY MUSE · 以器入道</AlignedText></span>
             <p><MuseCopy>{remedy.muse}</MuseCopy></p>
           </div>
         </div>
       </article>
 
-      <article id="dates" className="legacy-practice-block" aria-labelledby="dates-title" hidden={tab !== "dates"}>
-        <div className="legacy-act-head">
-          <span className="legacy-act-no">第四幕</span>
-          <h2 className="legacy-act-title" id="dates-title">入户吉日</h2>
-        </div>
+      <article id="dates" className="legacy-practice-block" aria-labelledby="practice-option-dates" hidden={tab !== "dates"}>
         <p className="legacy-act-desc">搬家、入住、第一次在新家过夜，都算「入户」。挑一个建除相宜、不犯岁破月破、不冲你生肖的日子，给新生活一个郑重其事的开头。</p>
         <div className="legacy-plan-picker legacy-month-picker" id="month-options" role="group" aria-label="选择计划入户的月份">
           {months.map((month, index) => (
@@ -157,30 +149,25 @@ export default function Practice({ active, birthDate = "", goodDirs = [] }) {
         <p className="legacy-hint legacy-calendar-hint">月建近似节气月，节气交界日建议前后各让一日。</p>
       </article>
 
-      <article id="objects" className="legacy-practice-block" aria-labelledby="objects-title" hidden={tab !== "objects"}>
-        <div className="legacy-act-head">
-          <span className="legacy-act-no">第五幕</span>
-          <h2 className="legacy-act-title" id="objects-title">能量摆件</h2>
-        </div>
-        <p className="legacy-act-desc"><AlignedText>修方落到器物语言：屏以培遮、水以引财、灯以补阳、香以净气。按你的心愿挑一件、摆对地方，就是最小的一次修方。Urban Muse 门店均有实物可看可试。</AlignedText></p>
+      <article id="objects" className="legacy-practice-block" aria-labelledby="practice-option-objects" hidden={tab !== "objects"}>
+        <p className="legacy-act-desc"><AlignedText>修方落到器物语言：屏以培遮、水以引财、灯以补阳、香以净气。按你的心愿挑一件、摆对地方，就是最小的一次修方。</AlignedText></p>
         <div className="legacy-plan-picker legacy-product-picker" id="object-options" role="group" aria-label="按心愿筛选摆件">
           {PROD_FILTERS.map(item => (
             <button className="legacy-plan-chip" key={item.id} type="button" aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}>{item.name}</button>
+              onClick={() => setFilter(item.id)}><AlignedText>{item.name}</AlignedText></button>
           ))}
         </div>
         <div className="legacy-prod-grid" id="object-list">
           {products.map(product => (
             <article className="legacy-prod" key={product.name}>
-              <span className={`legacy-xing legacy-xing-${product.xing}`}>{product.xingName}之形</span>
-              <h3>{product.name}</h3>
-              <p className="legacy-prod-use">{product.use}</p>
-              <p className="legacy-prod-put">{product.put}</p>
-              <div className="legacy-for-tags">{product.forName.map(name => <span key={name}>{name}</span>)}</div>
+              <span className={`legacy-xing legacy-xing-${product.xing}`}><AlignedText>{product.xingName + "之形"}</AlignedText></span>
+              <h3><AlignedText>{product.name}</AlignedText></h3>
+              <p className="legacy-prod-use"><AlignedText>{product.use}</AlignedText></p>
+              <p className="legacy-prod-put"><AlignedText>{product.put}</AlignedText></p>
+              <div className="legacy-for-tags">{product.forName.map(name => <span key={name}><AlignedText>{name}</AlignedText></span>)}</div>
             </article>
           ))}
         </div>
-        <p className="legacy-hint legacy-store-hint"><AlignedText>Urban Muse 能量家居 · 深圳湾万象城店 / 平安金融中心店 · 到店可报「养元小筑」，按你的户型与命卦现场搭配。</AlignedText></p>
       </article>
     </section>
   );

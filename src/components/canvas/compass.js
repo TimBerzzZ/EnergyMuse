@@ -27,26 +27,21 @@ export function sectorIndex(bearing, count) {
   return Math.floor((bearing + 180 / count) / (360 / count)) % count;
 }
 
-const rooms = [
-  [[210, 205, 220, 225], [[230, 226, 75, 120, "床"], [345, 230, 65, 50, "桌"], [350, 363, 60, 48, "衣柜"]]],
-  {
-    // 按参考图比例将户型居中。门窗位置在墙线上留空，厨房与客厅连通。
-    walls: [
-      [242, 170, 242, 470], [398, 170, 398, 470],
-      [242, 170, 253, 170], [381, 170, 398, 170],
-      [242, 334, 353, 334], [387, 334, 398, 334],
-      [329, 334, 329, 353], [329, 379, 329, 394], [242, 394, 329, 394],
-      [242, 470, 251, 470], [295, 470, 361, 470], [387, 470, 398, 470],
-    ],
-    glazing: [[253, 170, 381, 170], [242, 201, 398, 201], [251, 470, 295, 470]],
-    // 门扇以铰链为圆心，从闭合位置扫到参考图中的开启位置。
-    doors: [[387, 334, 34, Math.PI], [329, 353, 26, Math.PI / 2], [387, 470, 26, Math.PI]],
-    labels: [[320, 186, "阳台"], [320, 265, "主卧"], [281, 362, "卫生间"],
-      [364, 396, "客厅"], [287, 433, "厨房"]],
-  },
-  [[201, 194, 238, 250], [[222, 215, 82, 117, "床"], [333, 215, 83, 117, "床"], [243, 361, 151, 61, "书桌"]]],
-  [[185, 216, 270, 208], [[207, 242, 94, 61, "工位"], [337, 242, 94, 61, "工位"], [253, 348, 133, 51, "会议桌"]]],
-];
+const oneBedroomBlueprint = {
+  // 按参考图比例将户型居中。门窗位置在墙线上留空，厨房与客厅连通。
+  walls: [
+    [242, 170, 242, 470], [398, 170, 398, 470],
+    [242, 170, 253, 170], [381, 170, 398, 170],
+    [242, 334, 353, 334], [387, 334, 398, 334],
+    [329, 334, 329, 353], [329, 379, 329, 394], [242, 394, 329, 394],
+    [242, 470, 251, 470], [295, 470, 361, 470], [387, 470, 398, 470],
+  ],
+  glazing: [[253, 170, 381, 170], [242, 201, 398, 201], [251, 470, 295, 470]],
+  // 门扇以铰链为圆心，从闭合位置扫到参考图中的开启位置。
+  doors: [[387, 334, 34, Math.PI], [329, 353, 26, Math.PI / 2], [387, 470, 26, Math.PI]],
+  labels: [[320, 186, "阳台"], [320, 265, "主卧"], [281, 362, "卫生间"],
+    [364, 396, "客厅"], [287, 433, "厨房"]],
+};
 
 // Align the model's normalized point with the compass origin and preserve the image aspect ratio.
 function drawUploadedRoom(ctx, uploadedRoom) {
@@ -75,7 +70,7 @@ function traceRoomSector(ctx, index, sectorRadius) {
   ctx.closePath();
 }
 
-export function drawRoomCompass(roomCanvas, { selected, northOffset, roomIndex, uploadedRoom, guardianDirection }) {
+export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset, uploadedRoom, guardianDirection }) {
   const ctx = roomCanvas.getContext("2d");
   if (!ctx) return;
   const compassRadius = roomCanvas.width * .46;
@@ -161,7 +156,7 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomIndex, 
     ctx.fillText(STAR_LABEL[yearStars[palace]], x, y + width * .016);
   }
 
-  if (!uploadedRoom) drawRoomPreset(ctx, roomCanvas, roomIndex);
+  if (!uploadedRoom) drawRoomPreset(ctx, roomCanvas, roomPreset, compassRadius);
   const northRadius = compassRadius * 1.02;
   ctx.save();
   ctx.translate(cx + Math.sin(north) * northRadius, cy - Math.cos(north) * northRadius);
@@ -191,30 +186,67 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomIndex, 
   ctx.fillText("立极", cx, cy + 17);
 }
 
-function drawRoomPreset(ctx, roomCanvas, roomIndex) {
-  const preset = rooms[roomIndex];
+function drawRoomPreset(ctx, roomCanvas, roomPreset, compassRadius) {
+  if (roomPreset.id === "onebed") {
+    drawRoomBlueprint(ctx, roomCanvas, oneBedroomBlueprint);
+    return;
+  }
+
+  // Use the reference scale, line weights and colors in fixed sheet coordinates.
+  const { w, h, walls, rooms, furn, door } = roomPreset;
+  const span = compassRadius * .66 * 1.7;
+  const scale = Math.min(span / w, span / h);
+  const x = value => (value - w / 2) * scale;
+  const y = value => (value - h / 2) * scale;
+  ctx.save();
+  ctx.translate(roomCanvas.width / 2, roomCanvas.height / 2);
+  ctx.strokeStyle = "rgba(236,227,208,0.9)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x(0), y(0), w * scale, h * scale);
+  ctx.strokeStyle = "rgba(236,227,208,0.55)";
+  ctx.lineWidth = 1.5;
+  for (const wall of walls) {
+    ctx.beginPath();
+    ctx.moveTo(x(wall.x1), y(wall.y1));
+    ctx.lineTo(x(wall.x2), y(wall.y2));
+    ctx.stroke();
+  }
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = Math.max(13, scale * .34) + "px sans-serif";
+  ctx.fillStyle = "rgba(236,227,208,0.65)";
+  for (const room of rooms) {
+    if (room.label) ctx.fillText(room.label, x(room.x + room.w / 2), y(room.y + room.h / 2));
+  }
+
+  ctx.strokeStyle = "rgba(201,164,92,0.8)";
+  ctx.fillStyle = "rgba(201,164,92,0.85)";
+  ctx.font = Math.max(12, scale * .3) + "px sans-serif";
+  for (const item of furn) {
+    ctx.strokeRect(x(item.x), y(item.y), item.w * scale, item.h * scale);
+    ctx.fillText(item.label, x(item.x + item.w / 2), y(item.y + item.h / 2));
+  }
+  if (door) {
+    const doorX = x(door.x);
+    const doorY = y(door.y);
+    ctx.beginPath();
+    ctx.arc(doorX, doorY, scale * .7, Math.PI, Math.PI * 1.5);
+    ctx.strokeStyle = "rgba(126,147,112,0.9)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(126,147,112,1)";
+    ctx.fillText("门", doorX + scale * .45, doorY - scale * .5);
+  }
+  ctx.restore();
+}
+
+function drawRoomBlueprint(ctx, roomCanvas, { walls, glazing, doors, labels }) {
   ctx.strokeStyle = "#f4dab1";
   ctx.lineWidth = 3;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "19px " + getComputedStyle(roomCanvas).fontFamily;
-  if (preset.walls) {
-    drawRoomBlueprint(ctx, preset);
-    return;
-  }
-  const [outline, furniture] = preset;
-  ctx.strokeRect(...outline);
-  ctx.lineWidth = 1;
-  for (const [x, y, width, height, label] of furniture) {
-    ctx.fillStyle = "#162a24";
-    ctx.fillRect(x, y, width, height);
-    ctx.strokeRect(x, y, width, height);
-    ctx.fillStyle = "#f4dab1";
-    ctx.fillText(label, x + width / 2, y + height / 2);
-  }
-}
-
-function drawRoomBlueprint(ctx, { walls, glazing, doors, labels }) {
   ctx.beginPath();
   for (const [x1, y1, x2, y2] of walls) {
     ctx.moveTo(x1, y1);

@@ -16,7 +16,7 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
   const northRef = useRef(null);
   const requestRef = useRef(null);
   const uploadedRef = useRef(null);
-  const [roomIndex, setRoomIndex] = useState(0);
+  const [roomPreset, setRoomPreset] = useState(PLANS[0]);
   const [northOffset, setNorthOffset] = useState(0);
   const [uploadedRoom, setUploadedRoom] = useState(null);
   const [status, setStatus] = useState("");
@@ -44,7 +44,7 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
       if (current && canvasRef.current && uploadedRoom === uploadedRef.current) drawRoomCompass(canvasRef.current, {
         selected: selectedBearing,
         northOffset,
-        roomIndex,
+        roomPreset,
         uploadedRoom,
         guardianDirection: guardian?.direction,
       });
@@ -52,7 +52,7 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
     paint();
     document.fonts.ready.then(paint);
     return () => { current = false; };
-  }, [selectedBearing, northOffset, roomIndex, uploadedRoom, guardian]);
+  }, [selectedBearing, northOffset, roomPreset, uploadedRoom, guardian]);
 
   function replaceUploadedRoom(next) {
     uploadedRef.current?.image.close();
@@ -60,11 +60,11 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
     setUploadedRoom(next);
   }
 
-  function choosePreset(index) {
+  function choosePreset(plan) {
     requestRef.current?.abort();
     requestRef.current = null;
     replaceUploadedRoom(null);
-    setRoomIndex(index);
+    setRoomPreset(plan);
     setStatus("");
     setError("");
   }
@@ -125,8 +125,8 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
     <h1 id="plan-title" tabIndex={-1}>依四象观居所</h1>
     <p>结合2026流年方位与你的户型格局，测算具体的空间布局建议。选一个最接近你住所的格局，或上传自己的户型图。</p>
     <div className="feature-options compass-options" id="room-options" role="group" aria-label="选择户型">
-      {PLANS.map((plan, index) => <button type="button" key={plan.id} data-preset={plan.id}
-        aria-pressed={!uploadedRoom && roomIndex === index} onClick={() => choosePreset(index)}><AlignedText>{plan.name}</AlignedText></button>)}
+      {PLANS.map(plan => <button type="button" key={plan.id} data-preset={plan.id}
+        aria-pressed={!uploadedRoom && roomPreset.id === plan.id} onClick={() => choosePreset(plan)}><AlignedText>{plan.name}</AlignedText></button>)}
       <button type="button" id="choose-plan" aria-pressed={Boolean(uploadedRoom)} aria-describedby="plan-privacy" onClick={() => inputRef.current.click()}>＋ 上传户型图</button>
     </div>
     <input id="plan-file" ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={uploadPlan} />
@@ -134,14 +134,14 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
     <p id="plan-status" role="status" hidden={!status}>{status}</p>
     <p id="plan-error" role="alert" hidden={!error}>{error}</p>
     <div className="compass-layout">
+      <div className="compass-visual">
+        <figure className="compass-stage">
+          <canvas id="room-compass" ref={canvasRef} width="640" height="640" role="img" aria-label="户型八方及二十四山罗盘" onClick={selectSector} />
+          <figcaption id="plan-name" hidden={!uploadedRoom}>{uploadedRoom?.name}</figcaption>
+        </figure>
+        <p className="compass-legend"><span><i className="compass-selected" />当前选中</span><span id="compass-guardian" hidden={!guardian}><i className="compass-guardian" />星宿守护方向</span></p>
+      </div>
       <div className="compass-column">
-        <div className="compass-visual">
-          <figure className="compass-stage">
-            <canvas id="room-compass" ref={canvasRef} width="640" height="640" role="img" aria-label="户型八方及二十四山罗盘" onClick={selectSector} />
-            <figcaption id="plan-name" hidden={!uploadedRoom}>{uploadedRoom?.name}</figcaption>
-          </figure>
-          <p className="compass-legend"><span><i className="compass-selected" />当前选中</span><span id="compass-guardian" hidden={!guardian}><i className="compass-guardian" />星宿守护方向</span></p>
-        </div>
         <div className="north-panel">
           <div className="north-header">
             <label className="north-control" htmlFor="north-offset">校准北向 <output id="north-value" className="inline-number" htmlFor="north-offset">{northOffset}°</output></label>
@@ -150,8 +150,6 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
           <input id="north-offset" ref={northRef} type="range" min="-180" max="180" step="1" value={northOffset} aria-describedby="north-help" onChange={event => setNorthOffset(Number(event.target.value))} />
           <p id="north-help">拖动滑块，让箭头指向户型图上的北方。</p>
         </div>
-      </div>
-      <div className="compass-column">
         <article className="palace-panel" aria-labelledby="palace-title">
           <div className="palace-header">
             <h2 id="palace-title">{direction}</h2>
@@ -160,17 +158,17 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
           <p id="room-reading" aria-live="polite" aria-atomic="true"><AlignedText>{direction + "在八卦方位里称为" + palace + "宫。按" + YEAR + "年流年飞星的排法，此处是" + STAR_LABEL[star] + "，五气归为" + qi.qi + "。"}</AlignedText><br />建议：{roomGuidance[selectedBearing]}</p>
           <p className="palace-hint">点击罗盘扇区可切换宫位·金色扇区为你的星宿守护方位</p>
         </article>
+        <aside className="compass-explanation" aria-label="流年方位与罗盘说明">
+          <p><strong>※ 流年方位：</strong>指<span className="inline-number">2026</span>年（丙午年）星象轮转的轨迹。丙午年火气偏旺，能量更迭较快，需分清主次、动静相宜。</p>
+          <p><strong>※ 流年飞星：</strong><span id="compass-year-stars">中心是{STAR_LABEL[yearStars.中]}，五黄在{yearAvoidance.wuHuangDir}。</span></p>
+          <p><strong>※ 传统避忌：</strong><span id="compass-year-avoids">太岁在{yearAvoidance.taiSui}（{branchDirection(yearAvoidance.taiSui)}），岁破在{yearAvoidance.suiPo}（{branchDirection(yearAvoidance.suiPo)}），三煞在{yearAvoidance.sanShaDir}。</span></p>
+          <div>
+            <p><strong>※ 生旺方宜动宜净，煞退方宜静宜遮。</strong></p>
+            <p><strong>生旺方（高能区）：</strong>图中 一白、六白、八白、九紫 所在扇区。代表今年的活力点，宜通风整洁、日常多活动。</p>
+            <p><strong>煞退方（低能区）：</strong>图中 二黑、三碧、四绿、五黄、七赤 所在扇区。代表今年的沉淀区，宜安静布置，可用重物、家具稍作遮挡。</p>
+          </div>
+        </aside>
       </div>
     </div>
-    <aside className="compass-explanation" aria-label="流年方位与罗盘说明">
-      <p><strong>※ 流年方位：</strong>指<span className="inline-number">2026</span>年（丙午年）星象轮转的轨迹。丙午年火气偏旺，能量更迭较快，需分清主次、动静相宜。</p>
-      <p><strong>※ 流年飞星：</strong><span id="compass-year-stars">中心是{STAR_LABEL[yearStars.中]}，五黄在{yearAvoidance.wuHuangDir}。</span></p>
-      <p><strong>※ 传统避忌：</strong><span id="compass-year-avoids">太岁在{yearAvoidance.taiSui}（{branchDirection(yearAvoidance.taiSui)}），岁破在{yearAvoidance.suiPo}（{branchDirection(yearAvoidance.suiPo)}），三煞在{yearAvoidance.sanShaDir}。</span></p>
-      <div>
-        <p><strong>※ 罗盘说明：</strong></p>
-        <p><strong>生旺方（高能区）：</strong>图中 一白、六白、八白、九紫 所在扇区。代表今年的活力点，宜通风整洁、日常多活动。</p>
-        <p><strong>煞退方（低能区）：</strong>图中 二黑、三碧、四绿、五黄、七赤 所在扇区。代表今年的沉淀区，宜安静布置，可用重物、家具稍作遮挡。</p>
-      </div>
-    </aside>
   </section>;
 }

@@ -221,7 +221,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .feature-options button[aria-pressed="false"] { color: var(--jade); border-color: var(--line); background: transparent; }
 .feature-options button[aria-pressed="true"] { color: var(--jade); background: var(--gold); border-color: var(--line); }
 #room-compass, #chart-canvas { display: block; width: 100%; height: auto; border-radius: .4rem; }
-#star-chart > p { max-width: 26rem; margin-inline: auto; }
+#star-chart > p { max-width: 26rem; margin-inline: auto; text-align: center; }
 .chart-tools { width: min(100%, 26rem); margin: 1.25rem auto 0; }
 #chart-canvas { border-radius: .75rem; background: #14232a; box-shadow: 0 1rem 2rem #0b131a73; }
 #chart-status { margin-top: .65rem; color: #d3c6aa; text-align: center; font-size: .85rem; }
@@ -451,7 +451,8 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 #plan .compass-explanation {
   display: grid;
   gap: .8rem;
-  margin-top: 1rem;
+  /* The column gap supplies the remaining space above the notes. */
+  margin-top: .1rem;
   padding: .85rem;
   border: 1px solid var(--compass-line);
   border-radius: .65rem;
@@ -472,3 +473,52 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 .calendar-examples li { flex: 0 0 7rem; scroll-snap-align: start; }
 #month-options { flex-wrap: nowrap; overflow-x: auto; }
 #month-options button { flex: 0 0 auto; }
+
+/* On desktop, let the backdrop fill the viewport and give content shared gutters. */
+@media (min-width: 64rem) {
+  main {
+    --desktop-content: 76rem;
+    --desktop-gutter: clamp(2rem, 5vw, 5rem);
+    --desktop-gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  main, main:has(#plan:not([hidden])) { max-width: none; }
+  .site-sky { width: 100%; }
+  .bottom-nav { width: min(100%, 48rem); }
+
+  .cover-copy, .experience-page {
+    width: min(100%, calc(var(--desktop-content) + 2 * var(--desktop-gutter)));
+    margin-inline: auto;
+    padding-inline: var(--desktop-gutter);
+  }
+  .cover-copy { padding-block: 3rem clamp(2rem, 8svh, 6rem); }
+  .experience-page { padding-top: clamp(1.5rem, 4svh, 3rem); }
+  .experience-page > p:not(.birth-note) { max-width: 44rem; }
+  #plan > h1 + p { max-width: none; }
+
+  #stars:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.6fr);
+    column-gap: var(--desktop-gap);
+    align-content: start;
+    align-items: start;
+  }
+  #stars > :not(.star-result, .star-reading) { grid-column: 1 / -1; }
+  #stars > p:not(.birth-note) { margin-inline: auto; }
+  .birth-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: 1rem;
+  }
+  .birth-panel > :not(.date-columns, .birth-sex) { grid-column: 1 / -1; }
+  .birth-sex { margin-top: 0; }
+  .star-result, .star-reading { width: 100%; }
+  .star-reading > .story:first-child { margin-top: 0; }
+
+  .compass-layout {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    gap: var(--desktop-gap);
+  }
+
+}

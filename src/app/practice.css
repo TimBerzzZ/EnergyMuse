@@ -14,7 +14,28 @@ main:has(#practice:not([hidden])) .site-sky::after {
   background: oklch(0.21 0.025 220);
 }
 
+.practice-options {
+  /* Keep all three touch targets on one row, including on narrow phones. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.25rem, 1.5vw, .65rem);
+  width: min(100%, 26rem);
+  margin: var(--practice-options-margin) auto;
+}
+
+.practice-options button.star-primary {
+  padding-inline: .15rem;
+  font-size: clamp(.8rem, 4vw, 1rem);
+  white-space: nowrap;
+}
+
+.practice-options button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
 #practice {
+  --practice-options-margin: .65rem;
+  --practice-block-padding-top: 56px;
   --legacy-bg: oklch(0.21 0.025 220);
   --legacy-paper: oklch(0.91 0.035 92);
   --legacy-text-dark: oklch(0.90 0.03 92);
@@ -26,18 +47,20 @@ main:has(#practice:not([hidden])) .site-sky::after {
   --legacy-starline: oklch(0.72 0.10 82);
   --legacy-jade: oklch(0.60 0.07 145);
   --legacy-azure: oklch(0.52 0.06 225);
-  --legacy-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --legacy-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   padding-inline: 20px;
   color: var(--legacy-text-dark);
-  font-family: var(--legacy-sans);
+  font-family: var(--site-font);
 }
 
-#practice > h1 { font-family: var(--legacy-serif); }
+#practice :is(h1, button) { font-family: inherit; }
+
+/* Shift Latin and numeric runs without changing the surrounding line box. */
+#practice .inline-number { display: inline; top: .08em; }
 
 #practice .legacy-practice-block {
   margin: 0 auto;
-  padding: 56px 0 8px;
+  /* Account for the button row's bottom margin when reducing the full gap. */
+  padding: calc((var(--practice-block-padding-top) + var(--practice-options-margin)) / 4 - var(--practice-options-margin)) 0 8px;
   max-width: 1040px;
   min-width: 0;
   font-size: 16px;
@@ -46,11 +69,7 @@ main:has(#practice:not([hidden])) .site-sky::after {
 
 #practice .legacy-practice-block :is(h2, h3, p) { margin: 0; }
 #practice .legacy-practice-block :where(p) { line-height: inherit; }
-#practice #dates { padding-top: 34px; }
-#practice .legacy-act-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-#practice .legacy-act-no { font-family: var(--legacy-serif); color: var(--legacy-accent); font-size: 15px; letter-spacing: .2em; }
-#practice .legacy-act-title { font-family: var(--legacy-serif); font-weight: 700; font-size: clamp(24px, 5.4vw, 34px); letter-spacing: .12em; line-height: 1.7; }
-#practice .legacy-practice-block .legacy-act-desc { margin-top: 10px; color: var(--legacy-text-dark-muted); font-size: 14px; max-width: 40em; }
+#practice .legacy-act-desc { color: var(--legacy-text-dark-muted); font-size: 14px; max-width: 40em; }
 
 #practice .legacy-remedy-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
 #practice .legacy-remedy-tab {
@@ -71,11 +90,11 @@ main:has(#practice:not([hidden])) .site-sky::after {
 #practice .legacy-remedy-sub { opacity: .6; font-size: .85em; }
 #practice .legacy-remedy-panel { margin-top: 18px; background: var(--legacy-paper); color: var(--legacy-text-paper); border-radius: 14px; padding: 26px 24px; animation: legacy-practice-cardin .4s ease; }
 #practice .legacy-remedy-target { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
-#practice .legacy-dir { font-family: var(--legacy-serif); font-weight: 900; font-size: 30px; color: var(--legacy-accent); letter-spacing: .08em; }
+#practice .legacy-dir { font-weight: 900; font-size: 30px; color: var(--legacy-accent); letter-spacing: .08em; }
 #practice .legacy-why { font-size: 13px; color: var(--legacy-text-paper-muted); max-width: 32em; }
 #practice .legacy-moves { margin-top: 20px; display: grid; gap: 12px; }
 #practice .legacy-move { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px dashed oklch(0.44 0.04 60 / .3); }
-#practice .legacy-move-no { font-family: var(--legacy-serif); color: var(--legacy-accent); font-weight: 700; font-size: 18px; line-height: 1.4; min-width: 28px; }
+#practice .legacy-move-no { color: var(--legacy-accent); font-weight: 700; font-size: 18px; line-height: 1.4; min-width: 28px; }
 #practice .legacy-move h3 { font-size: 15px; font-weight: 600; letter-spacing: .06em; line-height: 1.7; }
 #practice .legacy-move p { font-size: 13.5px; color: var(--legacy-text-paper-muted); margin-top: 3px; line-height: 1.8; }
 #practice .legacy-muse-box { margin-top: 20px; background: var(--legacy-bg); color: var(--legacy-text-dark); border-radius: 12px; padding: 18px 20px; }
@@ -107,9 +126,9 @@ main:has(#practice:not([hidden])) .site-sky::after {
 #practice .legacy-day-cell { position: relative; flex: 0 0 auto; width: 82px; scroll-snap-align: start; background: var(--legacy-paper); color: var(--legacy-text-paper); border-radius: 10px; padding: 9px 6px; text-align: center; border-top: 3px solid transparent; animation: legacy-practice-cardin .3s ease; }
 #practice .legacy-day-cell.legacy-rank-best { border-top-color: var(--legacy-accent); }
 #practice .legacy-day-cell.legacy-rank-good { border-top-color: var(--legacy-jade); }
-#practice .legacy-day-number { font-family: var(--legacy-serif); font-weight: 900; font-size: 16px; line-height: 1.15; }
+#practice .legacy-day-number { font-weight: 900; font-size: 16px; line-height: 1.15; }
 #practice .legacy-day-weekday { font-size: 10px; color: var(--legacy-text-paper-muted); margin-top: 1px; }
-#practice .legacy-day-ganzhi { font-family: var(--legacy-serif); font-size: 11.5px; margin-top: 4px; letter-spacing: .05em; }
+#practice .legacy-day-ganzhi { font-size: 11.5px; margin-top: 4px; letter-spacing: .05em; }
 #practice .legacy-day-duty { display: inline-block; font-size: 10px; margin-top: 4px; padding: 1px 8px; border-radius: 2em; letter-spacing: .1em; }
 #practice .legacy-rank-best .legacy-day-duty { background: var(--legacy-accent); color: var(--legacy-paper); }
 #practice .legacy-rank-good .legacy-day-duty { background: var(--legacy-jade); color: var(--legacy-paper); }
@@ -124,14 +143,13 @@ main:has(#practice:not([hidden])) .site-sky::after {
 #practice .legacy-xing-shui { background: var(--legacy-azure); }
 #practice .legacy-xing-huo { background: var(--legacy-accent); }
 #practice .legacy-xing-tu { background: #a08050; }
-#practice .legacy-prod h3 { font-family: var(--legacy-serif); font-weight: 700; font-size: 20px; letter-spacing: .1em; line-height: 1.7; }
+#practice .legacy-prod h3 { font-weight: 700; font-size: 20px; letter-spacing: .1em; line-height: 1.7; }
 #practice .legacy-prod .legacy-prod-use { font-size: 13px; color: var(--legacy-text-paper-muted); line-height: 1.8; flex: 1; }
-#practice .legacy-prod .legacy-prod-put { font-family: var(--legacy-serif); font-size: 12.5px; border-top: 1px dashed oklch(0.44 0.04 60 / .35); padding-top: 10px; color: var(--legacy-accent-deep); }
+#practice .legacy-prod .legacy-prod-put { font-size: 12.5px; border-top: 1px dashed oklch(0.44 0.04 60 / .35); padding-top: 10px; color: var(--legacy-accent-deep); }
 #practice .legacy-for-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-#practice .legacy-for-tags span { font-size: 11px; letter-spacing: .1em; border: 1px dashed oklch(0.44 0.04 60 / .4); border-radius: 2em; padding: 3px 9px; color: var(--legacy-text-paper-muted); }
+#practice .legacy-for-tags > span { font-size: 11px; letter-spacing: .1em; border: 1px dashed oklch(0.44 0.04 60 / .4); border-radius: 2em; padding: 3px 9px; color: var(--legacy-text-paper-muted); }
 #practice .legacy-hint { font-size: 12px; color: var(--legacy-text-dark-muted); }
 #practice .legacy-practice-block .legacy-calendar-hint { margin-top: 12px; }
-#practice .legacy-practice-block .legacy-store-hint { margin-top: 16px; }
 #practice .legacy-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #practice .legacy-practice-block :focus-visible { outline: 2px solid var(--legacy-starline); outline-offset: 3px; }
 
@@ -146,6 +164,35 @@ main:has(#practice:not([hidden])) .site-sky::after {
 @media (min-width: 960px) {
   #practice .legacy-prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+@media (min-width: 64rem) {
+  /* Match the shared desktop frame and use the extra width for reading. */
+  main:has(#practice:not([hidden])) { max-width: none; }
+  main:has(#practice:not([hidden])) .site-sky { width: 100%; }
+  #practice { padding-inline: var(--desktop-gutter); }
+  #practice .legacy-practice-block { max-width: none; }
+  #practice .legacy-act-desc { max-width: none; font-size: 1rem; }
+
+  #practice .legacy-moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--desktop-gap);
+  }
+
+  #practice #month-options {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  #practice .legacy-day-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: .75rem;
+    overflow: visible;
+  }
+  #practice .legacy-day-cell { width: auto; }
+  #practice .legacy-day-strip > .legacy-day-summary { grid-column: 1 / -1; }
+  #practice .legacy-prod-grid { gap: var(--desktop-gap); }
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   #practice .legacy-prod:hover { transform: translateY(-4px); }
 }

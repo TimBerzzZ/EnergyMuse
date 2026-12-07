@@ -68,7 +68,7 @@ export function drawStarChart(chart, chartArtwork, { planGuardian, starGua, birt
   if (ready) paintChartArtwork(ctx, chartArtwork);
   const { name, direction, symbol, kw: starSubtitle, motto } = planGuardian;
   const [year, month, day] = birthDate.split("-").map(Number);
-  paintChartLine(ctx, "养元小筑 · URBAN MUSE", 101, 28, "#c9a45c");
+  paintChartLine(ctx, "养元小筑 · ENERGY MUSE", 101, 28, "#c9a45c");
   paintChartLine(ctx, name, 628, 86, "#ece3d0", 900);
   paintChartLine(ctx, symbol + " · " + starSubtitle, 682, 34, "#e78262", 650);
 
