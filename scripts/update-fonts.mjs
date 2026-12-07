@@ -19,7 +19,9 @@ function scan(directory) {
   }
 }
 scan("src");
-includeText(fs.readFileSync("services/recognition/plan_server.py", "utf8"));
+if (fs.existsSync("services/recognition/plan_server.py")) {
+  includeText(fs.readFileSync("services/recognition/plan_server.py", "utf8"));
+}
 if (process.argv.includes("--check")) {
   const missing = [...characters].filter(character => !initial.has(character));
   if (missing.length) {
