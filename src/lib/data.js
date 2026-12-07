@@ -258,20 +258,58 @@ export function yearAvoids(year) {
 }
 
 // ---- 宫位断语（年轻人场景：床 / 桌 / 门 / 水）----
+// Keep the three advice fields paired with the same star when the direction changes.
+const palaceAdvice = {
+  1: {
+    suitable: "开门开窗、保持气流畅通。",
+    avoid: "通道堵塞、堆积杂物。",
+    status: "此处今年是旺气之地。",
+    reason: "一白代表生机与人缘，水需流动，保持此方位通风通畅，能带来活水般的好运。",
+  },
+  2: {
+    suitable: "保持干燥、通风、卫生。",
+    avoid: "积水潮湿、垃圾死角。",
+    status: "此处今年气场沉滞，易感疲惫。",
+    reason: "此方需重点保持净与干，寝具常晒，别放长期积水，以免影响健康状态。",
+  },
+  3: {
+    suitable: "作为储物静区、少折腾。",
+    avoid: "长时间高强度活动。",
+    status: "此处今年易能量泄露。",
+    reason: "若要启用，建议用绿植或暖光来补足木气（木生火），避免过度消耗。",
+  },
+  5: {
+    suitable: "保持安静平稳。",
+    avoid: "堆放杂物、动土装修、床头朝向此方。",
+    status: "此处今年易生压力与波折。",
+    reason: "此方最忌惊动，若床或座位压在此处，建议用素色、方正的厚重物品（如陶罐）压住，稳住气场。",
+  },
+  6: {
+    suitable: "设置门、走道、书桌，或放水杯等常动之物。",
+    avoid: "长期闲置、死气沉沉。",
+    status: "此处今年是活力之地。",
+    reason: "宜动不宜静，在这里活动越多、待得越久，越能借势得力。",
+  },
+  8: {
+    suitable: "干净整洁、光线明亮。",
+    avoid: "堆放垃圾、摆放破损物品。",
+    status: "此处今年是生财之地。",
+    reason: "风水讲究财不入脏门，保持此处清爽明亮，自然能聚气生财。",
+  },
+  9: {
+    suitable: "读书写作、使用暖色光源、增加光照。",
+    avoid: "阴暗潮湿、冷色调布置。",
+    status: "此处今年是偏财之位，但也易耗散精力。",
+    reason: "九紫主文明与喜意，火需光助，在此多阅读或布置暖光，有助于提升灵感与喜悦能量。",
+  },
+};
+
 export function palaceReading(palace, star, qi, isGuardDir, isGoodGua) {
-  const { dir } = PALACE_DIR[palace];
-  const lines = [];
-  lines.push(`2026 流年<strong>${STAR_NAME[star]}</strong>星飞临此宫，五气属<strong>${qi.qi}</strong>。`);
-  if (star === 5) lines.push("五黄关煞所在，<strong>宜静不宜动</strong>：此方不堆杂物、不动土、不把床头压在这里；已经压住就挪，挪不开就用素色方正器物稳住。");
-  if (star === 2) lines.push("二黑病符之气，宜静宜净：保持干燥通风，寝具常晒，此方别放长期积水。");
-  if (star === 6 || star === 7) lines.push("白星吉方，生气之地：宜把<strong>常动的</strong>东西放这里——门、走道、书桌、水杯；人在这里待得越久越得利。");
-  if (star === 8) lines.push("八白财星所在，虽带煞气而星性良善：宜整洁明亮，可作财位经营，忌垃圾与破损物。");
-  if (star === 9) lines.push("九紫火气所在，主文明与喜意：宜光、宜暖色、宜在此处读书写作。");
-  if (star === 1) lines.push("一白入中之年，此宫为同气之旺方：宜开门纳气、保持通畅。");
-  if (star === 3 || star === 4) lines.push("泄气之方：少折腾，可作储物静区；若要启用，以绿植或灯光补一补木气。");
-  if (isGuardDir) lines.push("<strong>这里同时是你的星宿守护方位</strong>——优先把床、桌或最常坐的位子安在这半边。");
-  if (isGoodGua) lines.push("此方合你的命卦吉宫，宜安床、置桌、久坐。");
-  return lines.join("");
+  const advice = palaceAdvice[star === 4 ? 3 : star === 7 ? 6 : star];
+  const personal = [];
+  if (isGuardDir) personal.push("✨ 这里同时是你的星宿守护方位：建议优先把床、书桌或你最常坐的位子安在这半边，多沾沾自己的本命气场。");
+  if (isGoodGua) personal.push("✨ 此方合你的命卦吉宫：非常适合在此安床、置桌，多在这里活动能让你身心更安顺。");
+  return { title: palace + "宫 · " + PALACE_DIR[palace].dir, starName: STAR_NAME[star], qiName: qi.qi, ...advice, personal };
 }
 
 // ---- 户型（线框数据：单位任意，按画布缩放）----

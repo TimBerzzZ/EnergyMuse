@@ -390,13 +390,16 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 .compass-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; padding-top: .55rem; color: var(--compass-muted); font-size: .8rem; }
 .compass-legend i { display: inline-block; width: .7em; height: .7em; margin-inline-end: .45em; border-radius: 50%; }
 .compass-selected { border: 1px solid #faf1df; }
-.compass-guardian { background: #e4c28b; }
+.compass-guardian { border: 1px solid #e4c28b; }
 #plan .palace-panel { background: var(--compass-paper); padding: .95rem 1rem .85rem; }
-.palace-header, .north-header, .sector-control, .north-control { display: flex; align-items: center; gap: .55rem; }
-.palace-header, .north-header { justify-content: space-between; flex-wrap: wrap; }
+.north-header, .north-control { display: flex; align-items: center; gap: .55rem; }
+.north-header { justify-content: space-between; flex-wrap: wrap; }
+/* Reserve a column for the selector even when the heading needs two lines. */
+.palace-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .55rem; }
 .palace-panel h2 { font-size: 1.4rem; line-height: 1.25; }
-.sector-control { color: #594e3a; font-size: .82rem; }
-.sector-select { display: inline-grid; align-items: center; position: relative; }
+.palace-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; min-width: 0; }
+.palace-qi { padding: .16rem .55rem; border-radius: 1rem; background: #443223; color: var(--compass-paper); font-size: .76rem; font-weight: 700; }
+.sector-select { display: inline-grid; align-items: center; position: relative; font-size: .82rem; }
 .sector-select::after {
   content: "";
   position: absolute;
@@ -419,6 +422,14 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
   font: inherit;
 }
 #room-reading { margin-top: .65rem; line-height: 1.75; }
+.palace-intro { margin: 0; }
+.palace-reading { display: grid; gap: .36rem; margin: .55rem 0 0; }
+.palace-reading > div { display: grid; grid-template-columns: 1em minmax(0, 1fr); gap: .55rem; }
+.palace-reading dt { font-weight: 700; color: #543c29; }
+.palace-reading dd { margin: 0; }
+.palace-personal { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid #aa967366; }
+.palace-personal p { margin: 0; }
+.palace-personal p + p { margin-top: .35rem; }
 #plan .palace-hint { margin: .8rem 0 0; color: #63563b; font-size: .75rem; line-height: 1.6; }
 .compass-details summary {
   display: flex;

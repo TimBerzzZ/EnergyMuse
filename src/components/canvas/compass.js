@@ -1,28 +1,13 @@
-import { PALACE_DIR, STAR_LABEL, YEAR, flyingStars, qiOf, yearAvoids } from "../../lib/data";
+import { PALACE_DIR, STAR_LABEL, YEAR, flyingStars, yearAvoids } from "../../lib/data";
 
 export const compassNames = "北 东北 东 东南 南 西南 西 西北".split(" ");
 const mountainNames = [..."子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬"];
 export const compassPalaces = Object.keys(PALACE_DIR).sort((a, b) => PALACE_DIR[a].deg - PALACE_DIR[b].deg);
 export const yearStars = flyingStars(YEAR);
 export const yearAvoidance = yearAvoids(YEAR);
-const roomQiColors = {
-  "qi-wang": "rgba(193,74,46,0.30)",
-  "qi-sheng": "rgba(126,147,112,0.30)",
-  "qi-sha": "rgba(30,30,30,0.42)",
-  "qi-si": "rgba(74,107,118,0.30)",
-  "qi-tui": "rgba(201,164,92,0.16)",
-};
+export const roomZoneColors = { high: "#35433F", low: "#253741" };
+const highEnergyStars = new Set([1, 6, 8, 9]);
 
-export const roomGuidance = [
-  "清理通道，保持出入顺手。",
-  "可以用来收纳，或留作安静的阅读角。如果光线偏暗，可以加一盏灯。",
-  "整理常用物品，让采光和取用都更方便。",
-  "留出明亮整洁的桌面，方便学习和工作。",
-  "以安静整洁为主，保持通行畅通。",
-  "收好尖锐工具，避免堆积杂物。",
-  "减少噪声来源，留出交流和走动的空间。",
-  "留意通风和光线，保持角落干爽。",
-];
 export function sectorIndex(bearing, count) {
   return Math.floor((bearing + 180 / count) / (360 / count)) % count;
 }
@@ -91,22 +76,24 @@ export function drawRoomCompass(roomCanvas, { selected, northOffset, roomPreset,
   if (uploadedRoom) drawUploadedRoom(ctx, uploadedRoom);
   ctx.rotate(north);
 
-  // Match the reference five-Qi palette, with a lighter overlay on uploaded plans.
-  ctx.globalAlpha = uploadedRoom ? .72 : 1;
+  // Zone colors follow the displayed star groups. Outlines keep both markers independent of the fill.
+  ctx.globalAlpha = uploadedRoom ? .44 : 1;
   for (const [index, palace] of compassPalaces.entries()) {
     traceRoomSector(ctx, index, sectorRadius);
-    ctx.fillStyle = roomQiColors[qiOf(yearStars[palace], yearStars.中).cls];
+    ctx.fillStyle = highEnergyStars.has(yearStars[palace]) ? roomZoneColors.high : roomZoneColors.low;
     ctx.fill();
-  }
-  if (guardian >= 0) {
-    traceRoomSector(ctx, guardian, sectorRadius);
-    ctx.fillStyle = "rgba(201,164,92,0.35)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(201,164,92,0.9)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  if (guardian >= 0) {
+    traceRoomSector(ctx, guardian, sectorRadius);
+    ctx.strokeStyle = "#e4c28b";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  traceRoomSector(ctx, selected, guardian === selected ? sectorRadius - 6 : sectorRadius);
+  ctx.strokeStyle = "#faf1df";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
   ctx.lineWidth = 1;
   ctx.strokeStyle = "rgba(201,164,92,0.5)";
   const innerRing = compassRadius * .82;

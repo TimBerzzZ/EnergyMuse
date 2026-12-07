@@ -205,7 +205,7 @@ export default function Experience() {
           </article>
         </div>
       </section>
-      <RoomCompass active={page === "plan"} guardian={guardian} selectedBearing={selectedBearing} onBearingChange={setSelectedBearing} />
+      <RoomCompass active={page === "plan"} guardian={guardian} goodDirs={submittedGua?.goodDirs} selectedBearing={selectedBearing} onBearingChange={setSelectedBearing} />
       <Practice active={page === "practice"} birthDate={submittedDate || ""} goodDirs={submittedGua?.goodDirs || []} />
       <StarChart active={page === "star-chart"} result={result} artworkRef={artworkRef} artworkVersion={artworkVersion} />
     </main>

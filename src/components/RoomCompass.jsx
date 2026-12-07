@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PLANS, STAR_LABEL, YEAR, qiOf } from "../lib/data";
+import { PLANS, STAR_LABEL, YEAR, palaceReading, qiOf } from "../lib/data";
 import { recognitionApiUrl } from "../lib/config";
 import { normalize360 } from "../lib/device-heading.js";
 import AlignedText from "./AlignedText";
 import useDeviceHeading from "./useDeviceHeading";
-import { compassNames, compassPalaces, drawRoomCompass, roomGuidance, sectorIndex, yearAvoidance, yearStars } from "./canvas/compass";
+import { compassNames, compassPalaces, drawRoomCompass, roomZoneColors, sectorIndex, yearAvoidance, yearStars } from "./canvas/compass";
 
 const mountainNames = [..."子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬"];
 const branchDirection = branch => compassNames[sectorIndex(mountainNames.indexOf(branch) * 15, 8)];
 
-export default function RoomCompass({ active, guardian, selectedBearing, onBearingChange }) {
+export default function RoomCompass({ active, guardian, goodDirs, selectedBearing, onBearingChange }) {
   const canvasRef = useRef(null);
   const inputRef = useRef(null);
   const northRef = useRef(null);
@@ -124,6 +124,7 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
   const palace = compassPalaces[selectedBearing];
   const star = yearStars[palace];
   const qi = qiOf(star, yearStars.中);
+  const reading = palaceReading(palace, star, qi, guardian?.direction === direction, goodDirs?.includes(direction));
 
   return <section id="plan" className="feature-page experience-page" aria-labelledby="plan-title" hidden={!active}>
     <h1 id="plan-title" tabIndex={-1}>依四象观居所</h1>
@@ -143,7 +144,12 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
           <canvas id="room-compass" ref={canvasRef} width="640" height="640" role="img" aria-label="户型八方及二十四山罗盘" onClick={selectSector} />
           <figcaption id="plan-name" hidden={!uploadedRoom}>{uploadedRoom?.name}</figcaption>
         </figure>
-        <p className="compass-legend"><span><i className="compass-selected" />当前选中</span><span id="compass-guardian" hidden={!guardian}><i className="compass-guardian" />星宿守护方向</span></p>
+        <p className="compass-legend">
+          <span><i aria-hidden="true" style={{ backgroundColor: roomZoneColors.high }} />高能区</span>
+          <span><i aria-hidden="true" style={{ backgroundColor: roomZoneColors.low }} />低能区</span>
+          <span><i aria-hidden="true" className="compass-selected" />当前选中</span>
+          <span id="compass-guardian" hidden={!guardian}><i aria-hidden="true" className="compass-guardian" />星宿守护方向</span>
+        </p>
       </div>
       <div className="compass-column">
         <div className="north-panel">
@@ -167,11 +173,23 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
         </div>
         <article className="palace-panel" aria-labelledby="palace-title">
           <div className="palace-header">
-            <h2 id="palace-title">{direction}</h2>
-            <label className="sector-control" htmlFor="room-bearing">查看方位 <span className="sector-select"><select id="room-bearing" value={selectedBearing} onChange={event => onBearingChange(Number(event.target.value))}>{compassNames.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></span></label>
+            <div className="palace-heading">
+              <h2 id="palace-title">{reading.title}</h2>
+              <span className="palace-qi">{reading.qiName}</span>
+            </div>
+            <span className="sector-select"><select id="room-bearing" aria-label="查看方位" value={selectedBearing} onChange={event => onBearingChange(Number(event.target.value))}>{compassNames.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></span>
           </div>
-          <p id="room-reading" aria-live="polite" aria-atomic="true"><AlignedText>{direction + "在八卦方位里称为" + palace + "宫。按" + YEAR + "年流年飞星的排法，此处是" + STAR_LABEL[star] + "，五气归为" + qi.qi + "。"}</AlignedText><br />建议：{roomGuidance[selectedBearing]}</p>
-          <p className="palace-hint">点击罗盘扇区可切换宫位·金色扇区为你的星宿守护方位</p>
+          <div id="room-reading" aria-live="polite" aria-atomic="true">
+            <p className="palace-intro"><AlignedText>{YEAR + " 流年"}</AlignedText><strong>{reading.starName}</strong>星飞临此宫，五气属<strong>{reading.qiName}</strong>。<strong><AlignedText>{reading.status}</AlignedText></strong><AlignedText>{reading.reason}</AlignedText></p>
+            <dl className="palace-reading">
+              <div><dt>宜</dt><dd><AlignedText>{reading.suitable}</AlignedText></dd></div>
+              <div><dt>忌</dt><dd><AlignedText>{reading.avoid}</AlignedText></dd></div>
+            </dl>
+            {reading.personal.length > 0 && <div className="palace-personal">
+              {reading.personal.map(note => <p key={note}><AlignedText>{note}</AlignedText></p>)}
+            </div>}
+          </div>
+          <p className="palace-hint">点击罗盘扇区可切换宫位{guardian && "，金色描边标示你的星宿守护方位。"}</p>
         </article>
         <aside className="compass-explanation" aria-label="流年方位与罗盘说明">
           <p><strong>※ 流年方位：</strong>指<span className="inline-number">2026</span>年（丙午年）星象轮转的轨迹。丙午年火气偏旺，能量更迭较快，需分清主次、动静相宜。</p>
