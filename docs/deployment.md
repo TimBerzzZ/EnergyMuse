@@ -44,3 +44,7 @@
 - Pages 采用 workflow 发布；仓库变量 `RECOGNITION_API_URL` 已设置并读回验证，值为上述 Cloud Run `/api/taiji`。
 - 发布提交 `907a6cc` 的 [工作流](https://github.com/TimBerzzZ/EnergyMuse/actions/runs/47699302259) 第二次 attempt 成功。Pages 环境已允许 lyz_dev 部署，原环境保护仍保留。
 - 已从该公网页面实际上传真实户型：预检204、识别POST 200，页面显示户型轮廓和太极点；桌面与模拟手机修方、星宿结果和PNG实际下载均通过。具体记录见 [verification.md](verification.md)。
+
+## 知乎 AI Works 正式发布
+
+[项目90797](https://www.zhihu.com/project/detail/90797) 已审核通过，[正式应用](https://dg491kiedyy9.aiworks.site/) 可公开访问。已部署源码为 `25e4a68`，含最新路演视频；正式知乎内嵌页面的真实上传与PNG下载均已验收。GCP最终修订为 `energymuse-recognition-00004-q5x`，新增预览及正式应用域名的CORS，其他资源配置保留。详见 [AI Works发布记录](aiworks-release.md)。

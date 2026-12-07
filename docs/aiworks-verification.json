@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Tokyo",
+  "project_id": 90797,
+  "source_commit": "25e4a68f854faa5e2bef3303f5e950c7185fe1f2",
+  "included_video_commit": "3302c5ac180e8c56a8eba86af62a2dcd2bcba84f",
+  "skill": {
+    "name": "zhihu-ai-works-deploy-helper",
+    "version": "1.2.2"
+  },
+  "artifact": {
+    "filename": "EnergyMuse.zip",
+    "uploaded_filename": "EnergyMuse-AIWorks-25e4a68.zip",
+    "sha256": "317fccf7cca96e530b0e3cd417e344689826e0fc3f489e22a30ec81d7c5bd906",
+    "bytes": 17926124,
+    "file_count": 42,
+    "crc_verified": true,
+    "source_only": true
+  },
+  "deployment": {
+    "project_url": "https://www.zhihu.com/project/detail/90797",
+    "public_url": "https://dg491kiedyy9.aiworks.site/",
+    "preview_url": "https://dg491kiedyy9.preview.aiworks.site/",
+    "video_url": "https://dg491kiedyy9.aiworks.site/pitch/index.html",
+    "review_status": "passed"
+  },
+  "verification": {
+    "domain_tests_passed": 5,
+    "font_characters": 1259,
+    "production_build": true,
+    "public_home_anonymous_http_status": 200,
+    "public_pitch_anonymous_http_status": 200,
+    "preview_browser_preflight_status": 204,
+    "preview_browser_recognition_status": 200,
+    "formal_origin_preflight_status": 204,
+    "published_zhihu_iframe_upload_success": true,
+    "published_zhihu_iframe_png_download_decoded": true,
+    "png_size": [
+      900,
+      1200
+    ],
+    "desktop_width": 1511,
+    "emulated_mobile_viewport": [
+      390,
+      844
+    ],
+    "practice_subtabs_without_page_overflow": 3,
+    "product_count": 8,
+    "product_count_per_wish": 3,
+    "december_2026_favorable_days": 14,
+    "december_2026_best_days": 5,
+    "actual_webfont": "STZhongsong",
+    "video_duration_seconds": 90.005,
+    "video_playback_advanced_seconds": 5.37468
+  },
+  "cloud": {
+    "project": "armazi-apps-hq",
+    "region": "asia-northeast1",
+    "service": "energymuse-recognition",
+    "revision": "energymuse-recognition-00004-q5x",
+    "traffic_percent": 100,
+    "resources": {
+      "limits": {
+        "cpu": "2",
+        "memory": "4Gi"
+      }
+    },
+    "concurrency": 1,
+    "timeout_seconds": 120,
+    "service_max_instances": "1",
+    "cors_allowed_origins": [
+      "https://timberzzz.github.io",
+      "http://127.0.0.1:3000",
+      "http://localhost:3000",
+      "https://dg491kiedyy9.preview.aiworks.site",
+      "https://dg491kiedyy9.aiworks.site"
+    ]
+  },
+  "initial_preview_issue": {
+    "status": 404,
+    "resolved": true,
+    "root_cause_confirmed": false,
+    "note": "Initial preview returned empty 404 despite successful platform deployment; became reachable after the project entered review. No filename causation was established."
+  }
+}

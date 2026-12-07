@@ -1,6 +1,11 @@
 # EnergyMuse · 养元小筑
 
-面向演示的传统文化与居住空间体验。前端使用 Next.js App Router / React，静态导出到 GitHub Pages；户型识别由独立 Python / CubiCasa5k API 提供。
+面向演示的传统文化与居住空间体验。前端使用 Next.js App Router / React，静态导出到知乎 AI Works，并保留 GitHub Pages 预览；户型识别由独立 Python / CubiCasa5k API 提供。
+
+- [知乎项目页](https://www.zhihu.com/project/detail/90797)
+- [正式应用](https://dg491kiedyy9.aiworks.site/)
+- [路演视频](https://dg491kiedyy9.aiworks.site/pitch/index.html)
+- [AI Works 打包说明](docs/aiworks.md)
 
 ## 本地开发
 
