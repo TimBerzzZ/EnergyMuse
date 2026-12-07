@@ -47,4 +47,4 @@
 
 ## 知乎 AI Works 正式发布
 
-[项目90797](https://www.zhihu.com/project/detail/90797) 已审核通过，[正式应用](https://dg491kiedyy9.aiworks.site/) 可公开访问。已部署源码为 `25e4a68`，含最新路演视频；正式知乎内嵌页面的真实上传与PNG下载均已验收。GCP最终修订为 `energymuse-recognition-00004-q5x`，新增预览及正式应用域名的CORS，其他资源配置保留。详见 [AI Works发布记录](aiworks-release.md)。
+[项目90797](https://www.zhihu.com/project/detail/90797) 已审核通过，[正式应用](https://dg491kiedyy9.aiworks.site/) 可公开访问。当前版本 `1.0.1` 已部署源码 `73f72de`，含设备朝向校准、罗盘解读和既有路演视频。新版预览真实上传与PNG下载通过，正式知乎内嵌页面已验证校准、手动回退及宫位切换。GCP识别服务与CORS沿用既有部署，本次未修改云端配置。详见 [AI Works发布记录](aiworks-release.md)。
