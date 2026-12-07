@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c22">
+  <meta name="description" content="观看养元小筑的 90 秒中文演示，体验星宿、居所罗盘和修方。">
+  <title>养元小筑 · 路演视频</title>
+  <style>
+    :root { color-scheme: dark; background: #101c22; color: #f6ead0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "STZhongsong", "华文中宋", "Songti SC", SimSun, serif;
+      background: linear-gradient(#101c2290, #101c22 90%), url("../assets/gens/sky-mural.jpg") center top / cover no-repeat;
+    }
+    main { width: min(100% - 2rem, 70rem); margin: 0 auto; padding: clamp(2rem, 7vw, 5rem) 0 2rem; }
+    header { border-top: 1px solid #c7a46783; padding-top: 1rem; margin-bottom: 1.25rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.4rem); letter-spacing: .04em; }
+    p { margin: .5rem 0 0; color: #e0bb7b; line-height: 1.55; }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0c1419;
+      border: 1px solid #c7a46783;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-top: 1rem; }
+    a { color: #f6ead0; padding: .4rem 0; text-decoration-color: #e0bb7b; text-underline-offset: .28rem; }
+    a:focus-visible, video:focus-visible { outline: 2px solid #e0bb7b; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>养元小筑 · 路演视频</h1>
+      <p>90 秒中文演示</p>
+    </header>
+    <!-- Relative URLs keep the player usable under the GitHub Pages project path. -->
+    <video controls playsinline preload="metadata" poster="./poster.jpg" aria-label="养元小筑路演视频">
+      <source src="./energy-muse-practice-pitch.mp4" type="video/mp4">
+      <a href="./energy-muse-practice-pitch.mp4">打开路演视频</a>
+    </video>
+    <nav aria-label="项目与视频链接">
+      <a href="../">体验养元小筑</a>
+      <a href="./energy-muse-practice-pitch.mp4" download>下载 MP4</a>
+    </nav>
+  </main>
+</body>
+</html>
