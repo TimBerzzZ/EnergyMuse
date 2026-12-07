@@ -448,6 +448,13 @@ button.star-primary { min-height: 3rem; padding: .65rem 1.5rem; border-radius: 2
 #north-reset { min-height: 2rem; padding: .2rem .5rem; background: transparent; color: var(--compass-gold); border-color: var(--compass-line); font-weight: 400; font-size: .8rem; }
 #north-offset { display: block; width: 100%; height: 1.65rem; margin: .25rem 0; accent-color: #cf6d4d; cursor: pointer; }
 #north-help { color: var(--compass-muted); font-size: .8rem; }
+.device-heading-row { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
+#measure-heading { flex: none; min-height: 2rem; padding: .2rem .55rem; background: transparent; color: var(--compass-gold); border-color: var(--compass-line); font-size: .8rem; }
+.device-heading-reading { min-width: 0; color: var(--compass-gold); font-size: .8rem; line-height: 1.4; }
+#device-heading-settings:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-top: .55rem; }
+#device-heading-settings label, #device-heading-status { color: var(--compass-muted); font-size: .8rem; }
+#magnetic-declination { width: 4.5rem; padding: .2rem .35rem; color: var(--compass-gold); background: #10242a; border: 1px solid var(--compass-line); border-radius: .3rem; }
+#device-heading-status:not(:empty) { margin-top: .35rem; }
 #plan .compass-explanation {
   display: grid;
   gap: .8rem;

@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { PLANS, STAR_LABEL, YEAR, qiOf } from "../lib/data";
 import { recognitionApiUrl } from "../lib/config";
+import { normalize360 } from "../lib/device-heading.js";
 import AlignedText from "./AlignedText";
+import useDeviceHeading from "./useDeviceHeading";
 import { compassNames, compassPalaces, drawRoomCompass, roomGuidance, sectorIndex, yearAvoidance, yearStars } from "./canvas/compass";
 
 const mountainNames = [..."子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬"];
 const branchDirection = branch => compassNames[sectorIndex(mountainNames.indexOf(branch) * 15, 8)];
-const normalizeBearing = bearing => ((bearing % 360) + 360) % 360;
 
 export default function RoomCompass({ active, guardian, selectedBearing, onBearingChange }) {
   const canvasRef = useRef(null);
@@ -17,7 +18,9 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
   const requestRef = useRef(null);
   const uploadedRef = useRef(null);
   const [roomPreset, setRoomPreset] = useState(PLANS[0]);
-  const [northOffset, setNorthOffset] = useState(0);
+  const [northOffset, updateRoomNorth] = useState(0);
+  const { measuring, heading, declination, setDeclination, message, toggleMeasurement, stopDeviceHeading } =
+    useDeviceHeading(active, updateRoomNorth);
   const [uploadedRoom, setUploadedRoom] = useState(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -113,7 +116,8 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
     const dy = (event.clientY - box.top) / box.height * canvas.height - canvas.height / 2;
     const distance = Math.hypot(dx, dy);
     if (distance < 16 || distance > canvas.width * .46 * .78) return;
-    onBearingChange(sectorIndex(normalizeBearing(Math.atan2(dx, -dy) * 180 / Math.PI - northOffset), 8));
+    // Convert the screen bearing back into the rotated dial's coordinates.
+    onBearingChange(sectorIndex(normalize360(Math.atan2(dx, -dy) * 180 / Math.PI - northOffset), 8));
   }
 
   const direction = compassNames[selectedBearing];
@@ -145,10 +149,21 @@ export default function RoomCompass({ active, guardian, selectedBearing, onBeari
         <div className="north-panel">
           <div className="north-header">
             <label className="north-control" htmlFor="north-offset">校准北向 <output id="north-value" className="inline-number" htmlFor="north-offset">{northOffset}°</output></label>
-            <button id="north-reset" type="button" disabled={northOffset === 0} onClick={() => { setNorthOffset(0); northRef.current.focus(); }}>重置北向</button>
+            <button id="north-reset" type="button" disabled={!measuring && northOffset === 0} onClick={() => { stopDeviceHeading(); updateRoomNorth(0); northRef.current.focus(); }}>重置北向</button>
           </div>
-          <input id="north-offset" ref={northRef} type="range" min="-180" max="180" step="1" value={northOffset} aria-describedby="north-help" onChange={event => setNorthOffset(Number(event.target.value))} />
+          <input id="north-offset" ref={northRef} type="range" min="-180" max="179" step="1" value={northOffset} aria-describedby="north-help" onChange={event => { stopDeviceHeading(); updateRoomNorth(Number(event.target.value)); }} />
           <p id="north-help">拖动滑块，让箭头指向户型图上的北方。</p>
+          <div className="device-heading-row">
+            <button id="measure-heading" type="button" aria-controls="device-heading device-heading-settings" aria-pressed={measuring} onClick={toggleMeasurement}>{measuring ? "停止测量" : "测量朝向"}</button>
+            <output id="device-heading" className="device-heading-reading" aria-live="off" hidden={!heading}>
+              {heading && <AlignedText>{`${heading.corrected ? "朝向（相对真北）" : "朝向（相对磁北）"} ${heading.degrees}°`}</AlignedText>}
+            </output>
+          </div>
+          <div id="device-heading-settings" hidden={!heading}>
+            <label htmlFor="magnetic-declination">当地磁偏角（东正西负，选填）</label>
+            <input id="magnetic-declination" type="number" inputMode="decimal" min="-180" max="180" step="any" placeholder="°" value={declination} onChange={event => setDeclination(event.target.value)} />
+          </div>
+          <p id="device-heading-status" role="status">{message}</p>
         </div>
         <article className="palace-panel" aria-labelledby="palace-title">
           <div className="palace-header">
